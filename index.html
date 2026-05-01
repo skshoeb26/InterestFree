@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Finance Pro - Dashboard</title>
+    <style>
+        :root { --bg: #f0f2f5; --primary: #1e293b; --accent: #2563eb; --shoeb: #16a34a; --bank: #dc2626; --card: #ffffff; --text: #1e293b; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 10px; }
+        .container { max-width: 600px; margin: auto; }
+        
+        /* Master Card */
+        .card { background: var(--card); border-radius: 24px; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        h2 { font-size: 1.1rem; color: var(--primary); text-align: center; margin-bottom: 25px; text-transform: uppercase; letter-spacing: 2px; }
+
+        /* Sliders Styling */
+        .input-group { margin-bottom: 20px; }
+        .label-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: bold; font-size: 0.85rem; color: #64748b; }
+        .val-badge { color: var(--accent); background: #eff6ff; padding: 4px 10px; border-radius: 8px; font-family: monospace; font-size: 1rem; }
+        
+        input[type=range] { width: 100%; height: 6px; border-radius: 5px; background: #dfe3e8; outline: none; -webkit-appearance: none; cursor: pointer; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; background: var(--accent); border-radius: 50%; cursor: pointer; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+
+        /* Results Section */
+        .results-card { background: #f8fafc; border-radius: 18px; padding: 20px; text-align: center; border: 1px solid #e2e8f0; }
+        .res-label { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 1px; }
+        .res-val { font-size: 2.2rem; font-weight: 800; color: var(--primary); margin: 5px 0; }
+
+        /* Comparison Grid */
+        .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+        .comp-box { padding: 15px; border-radius: 16px; text-align: center; border: 1px solid transparent; }
+        .plan-box { background: #f0fdf4; border-color: #bbf7d0; }
+        .bank-box { background: #fef2f2; border-color: #fecaca; }
+        .box-title { display: block; font-size: 0.7rem; font-weight: 800; margin-bottom: 8px; text-transform: uppercase; }
+        .box-val { display: block; font-size: 1.1rem; font-weight: 800; }
+
+        /* Loss Analysis */
+        .loss-alert { background: #1e293b; color: white; padding: 25px; border-radius: 20px; text-align: center; margin-top: 20px; border-left: 6px solid #f87171; }
+        .loss-amt { display: block; font-size: 2.2rem; font-weight: 900; color: #f87171; margin: 10px 0; }
+        
+        .btn-action { width: 100%; padding: 16px; background: #1e293b; color: white; border: none; border-radius: 14px; font-weight: bold; cursor: pointer; margin-top: 20px; font-size: 1rem; transition: 0.3s; }
+        .btn-action:active { transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h2>Interest-Free Finance Portal</h2>
+        
+        <div class="input-group">
+            <div class="label-row"><span>Property / Asset Value</span><span class="val-badge">₹<span id="l_total">4000000</span></span></div>
+            <input type="range" id="total" min="500000" max="10000000" step="100000" value="4000000" oninput="update()">
+        </div>
+
+        <div class="input-group">
+            <div class="label-row"><span>Desired Monthly Installment</span><span class="val-badge">₹<span id="l_emi">10000</span></span></div>
+            <input type="range" id="emi" min="5000" max="200000" step="1000" value="10000" oninput="update()">
+        </div>
+
+        <div class="input-group">
+            <div class="label-row"><span>Annual Booster Payment</span><span class="val-badge">₹<span id="l_booster">200000</span></span></div>
+            <input type="range" id="booster" min="0" max="1000000" step="10000" value="200000" oninput="update()">
+        </div>
+
+        <div class="input-group">
+            <div class="label-row"><span>Payment Tenure</span><span class="val-badge"><span id="l_years">7</span> Years</span></div>
+            <input type="range" id="years" min="1" max="30" step="1" value="7" oninput="update()">
+        </div>
+
+        <div class="results-card">
+            <span class="res-label">Required Down Payment</span>
+            <div class="res-val" id="resDown">₹0</div>
+        </div>
+    </div>
+
+    <div class="comparison-grid">
+        <div class="comp-box plan-box">
+            <span class="box-title" style="color:var(--shoeb)">Interest-Free Plan</span>
+            <span class="box-val" id="resShoebTotal">₹0</span>
+            <span style="font-size: 0.6rem; color: #166534;">Total Cost of Asset</span>
+        </div>
+        <div class="comp-box bank-box">
+            <span class="box-title" style="color:var(--bank)">Traditional Bank Loan</span>
+            <span class="box-val" id="resBankTotal">₹0</span>
+            <span style="font-size: 0.6rem; color: #991b1b;">Total Cost with Interest</span>
+        </div>
+    </div>
+
+    <div class="loss-alert">
+        <span style="font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase;">Total Bank Interest Waste</span>
+        <span class="loss-amt" id="resLoss">₹0</span>
+        <p style="font-size: 0.8rem; opacity: 0.8; line-height: 1.5;">This amount represents the "hidden cost" of borrowing from a bank at 9.5% interest over the selected tenure.</p>
+    </div>
+
+    <button class="btn-action" onclick="window.print()">Generate Professional Quote</button>
+</div>
+
+<script>
+    function update() {
+        const total = parseInt(document.getElementById('total').value);
+        const emi = parseInt(document.getElementById('emi').value);
+        const booster = parseInt(document.getElementById('booster').value);
+        const years = parseInt(document.getElementById('years').value);
+
+        // Update Labels
+        document.getElementById('l_total').innerText = total.toLocaleString('en-IN');
+        document.getElementById('l_emi').innerText = emi.toLocaleString('en-IN');
+        document.getElementById('l_booster').innerText = booster.toLocaleString('en-IN');
+        document.getElementById('l_years').innerText = years;
+
+        // --- MATH LOGIC ---
+        const totalMonths = years * 12;
+        const totalEMIPaid = emi * totalMonths;
+        const totalBoosters = booster * years;
+        
+        let downPayment = total - (totalEMIPaid + totalBoosters);
+        if (downPayment < 0) downPayment = 0;
+
+        // Bank Side Comparison (9.5% standard rate)
+        const loanAmt = total - downPayment;
+        const r = 9.5 / 12 / 100;
+        const bankEmi = loanAmt > 0 ? (loanAmt * r * Math.pow(1 + r, totalMonths)) / (Math.pow(1 + r, totalMonths) - 1) : 0;
+        const totalBankPaid = (bankEmi * totalMonths) + downPayment;
+        const interestLoss = totalBankPaid - total;
+
+        // --- UPDATE UI ---
+        document.getElementById('resDown').innerText = "₹" + Math.round(downPayment).toLocaleString('en-IN');
+        document.getElementById('resShoebTotal').innerText = "₹" + total.toLocaleString('en-IN');
+        document.getElementById('resBankTotal').innerText = "₹" + Math.round(totalBankPaid).toLocaleString('en-IN');
+        document.getElementById('resLoss').innerText = "₹" + Math.round(interestLoss).toLocaleString('en-IN');
+    }
+
+    // Initial Execution
+    update();
+</script>
+
+</body>
+</html>
